@@ -1,0 +1,16 @@
+from fastapi import FastAPI
+from database import engine, Base
+from routers import tasks, auth
+import user_models
+
+Base.metadata.create_all(bind=engine)
+user_models.User.__table__.create(bind=engine, checkfirst=True)
+
+app = FastAPI(title="Task Manager API")
+
+app.include_router(tasks.router)
+app.include_router(auth.router)
+
+@app.get("/")
+def root():
+    return {"message": "Welcome to Task Manager API!"}
